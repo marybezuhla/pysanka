@@ -42,7 +42,7 @@
 
 - **Основа:** [FlorisBoard](https://github.com/florisboard/florisboard) (Apache 2.0), історію змін збережено. Pysanka є незалежним проєктом.
 - **Збірка:** APK збирається з цього коду в GitHub Actions окремо від підпису й підписується лише після схвалення авторки. Контрольні суми залежностей і обгортки Gradle перевіряються.
-- **Підпис:** відбиток сертифіката SHA-256 `ea082ca6d8620c201948d08a9572c0b74a75101eb71b2752ceddcb4807d038ce`.
+- **Підпис:** відбиток сертифіката SHA-256 `ea082ca6d8620c201948d08a9572c0b74a75101eb71b2752ceddcb4807d038ce`; перевірка: `apksigner verify --print-certs pysanka-<версія>.apk`. Як повідомити про вразливість: [SECURITY.md](SECURITY.md).
 - **Як створено:** код написано за допомогою ШІ (Claude, Anthropic) під керівництвом і з тестуванням авторки.
 
 Kotlin · Jetpack Compose · C++ (whisper.cpp). Ліцензія GPL-3.0 або новіша (GPL-3.0-or-later); код із FlorisBoard лишається під Apache 2.0. Що під якою ліцензією: [NOTICE.md](NOTICE.md).
@@ -91,7 +91,7 @@ Only the clipboard moves to another phone (as a password-protected copy). Learne
 
 - **Based on** [FlorisBoard](https://github.com/florisboard/florisboard) (Apache 2.0), with its history kept. Pysanka is an independent project.
 - **Build:** the APK is built from this code in GitHub Actions, separately from signing, and is signed only after the author's approval. Dependency and Gradle wrapper checksums are verified.
-- **Signing:** certificate SHA-256 `ea082ca6d8620c201948d08a9572c0b74a75101eb71b2752ceddcb4807d038ce`.
+- **Signing:** certificate SHA-256 `ea082ca6d8620c201948d08a9572c0b74a75101eb71b2752ceddcb4807d038ce`; check: `apksigner verify --print-certs pysanka-<version>.apk`. How to report a vulnerability: [SECURITY.md](SECURITY.md).
 - **How it was made:** the code was written with AI (Claude, Anthropic) under the author's direction and testing.
 
 Licence: GPL-3.0 or later (GPL-3.0-or-later); code from FlorisBoard stays under Apache 2.0. What is under which licence, and third-party material: [NOTICE.md](NOTICE.md).
