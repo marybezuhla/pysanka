@@ -65,13 +65,13 @@ class PinnedModel(
         /**
          * Tetiana, the Ukrainian voice for reading aloud: robinhad/ukrainian-tts v5.0.0 (MIT;
          * recordings Apache 2.0), turned into ONNX at full precision as in Hramota. Not published
-         * elsewhere in this form, so it lies in Pysanka's v1.0.0 release (never deleted).
+         * elsewhere in this form, so it goes out with every Pysanka release (releases/latest).
          */
         val TETIANA = PinnedModel(
             dir = "speech_uk",
             name = "uk-tetiana.onnx",
             downloadName = "uk-tetiana.onnx",
-            download = "https://github.com/marybezuhla/pysanka/releases/download/v1.0.0/uk-tetiana.onnx",
+            download = "https://github.com/marybezuhla/pysanka/releases/latest/download/uk-tetiana.onnx",
             bytes = 151_507_141L,
             maxBytes = 151_507_141L,
             sha256 = "6d76437e89207e973266b7b3911de8f2bab8cef25bbaaeeb40d34f5a0bae8df9",
