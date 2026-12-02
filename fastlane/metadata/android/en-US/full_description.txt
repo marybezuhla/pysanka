@@ -1,0 +1,10 @@
+<p>Pysanka is a private keyboard for Android with no internet access, built on FlorisBoard. Interface in 11 languages, suggestions and typo correction in 12.</p>
+<ul>
+<li><b>Privacy.</b> No internet permission, no accounts, ads or tracking. Nothing goes to a cloud backup.</li>
+<li><b>Encrypted clipboard</b> with a history of text and images, tags, search and templates; links are cleaned of tracking.</li>
+<li><b>Suggestions, swipe and typo correction;</b> the keyboard learns your words (encrypted, never from password fields).</li>
+<li><b>Word translation between 12 languages without internet,</b> lists and to-dos, a physical keyboard, a split keyboard on tablets.</li>
+<li><b>Themes in pysanka colours</b> or the phone's colours.</li>
+<li><b>Optional, all on the phone:</b> on-device AI (Gemma 4) for style, grammar, summaries and translation; dictation (Whisper); reading aloud.</li>
+</ul>
+<p>Requires Android 8.0 or newer and a 64-bit ARM processor; the AI needs 6 GB of RAM or more. The code was written with AI (Claude, Anthropic), directed and tested by the author.</p>
