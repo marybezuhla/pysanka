@@ -83,7 +83,7 @@ those copies keep that licence.
 - Reading aloud uses Hramota's voices and text preparation (same author):
   - **Tetiana** — [robinhad/ukrainian-tts](https://github.com/robinhad/ukrainian-tts) v5.0.0 (MIT; recordings
     from ukrainian-tts-datasets, Apache 2.0), turned into ONNX by Hramota; not included, the owner downloads it
-    (Pysanka's v1.0.0 release), only the exact file is accepted (`PinnedModel.TETIANA`). Its tokens and speaker
+    (the latest Pysanka release), only the exact file is accepted (`PinnedModel.TETIANA`). Its tokens and speaker
     vector are in `app/src/main/assets/speech`. Licence: `LICENSE-ukrainian-tts.txt` there.
   - **Cori** — `en_GB-cori-medium` from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) (MIT;
     LibriVox recordings, public domain); not included, downloaded by the owner from a pinned revision
