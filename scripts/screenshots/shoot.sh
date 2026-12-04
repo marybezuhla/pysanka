@@ -34,5 +34,9 @@ chat chat; shot e1_chat; labels chat
 chat clip; sleep 5; shot e2_clip; labels clip
 chat note; shot e3_note; labels note
 adb shell am start -W -n $PKG/dev.patrickgold.florisboard.SettingsLauncherAlias >/dev/null; sleep 6; shot e4_settings; labels settings
-adb shell input swipe 540 1900 540 600 800; sleep 2; shot e5_settings_down; labels settings_down
+tapl() { dump; XY=$(python3 "$HERE/find.py" "$TMP/ui.xml" "$1") && { adb shell input tap $XY; sleep 3; return 0; }; echo "not found: $1"; return 1; }
+tapl "Перемкнути клавіатуру" || true; shot e5_picker; labels picker
+tapl "Писанка" || tapl "Писанка Debug" || true; sleep 2; shot e6_after_pick; labels after_pick
+adb shell input swipe 540 1900 540 600 800; sleep 2; tapl "До налаштувань" || true; shot e7_settings_home; labels settings_home
+chat chat; shot e8_chat_again; labels chat_again
 adb logcat -d -t 120 '*:E' | grep -iv "chatty" | tail -40 || true
