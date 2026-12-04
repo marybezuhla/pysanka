@@ -7,7 +7,12 @@ APK="$1"; PKG=ua.pysanka.debug; IME="$PKG/dev.patrickgold.florisboard.FlorisImeS
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/../.."; TMP="$(mktemp -d)"
 OUT="$ROOT/review"; mkdir -p "$OUT"
 
-adb install -r "$APK" >/dev/null
+echo "APK ABIs: $(unzip -l "$APK" | grep -o 'lib/[^/]*/' | sort -u | tr '\n' ' ')"
+adb install -r "$APK" 2>&1 | tail -3
+adb shell pm list packages | grep pysanka || { echo "::error::Pysanka did not install"; exit 1; }
+# The new keyboard shows up in the input-method list a moment after the install
+for i in $(seq 1 15); do adb shell ime list -a -s | grep -q "$IME" && break; sleep 2; done
+adb shell ime list -a -s
 adb shell ime enable "$IME"; adb shell ime set "$IME"
 adb shell settings put system time_12_24 24
 adb shell settings put global sysui_demo_allowed 1
