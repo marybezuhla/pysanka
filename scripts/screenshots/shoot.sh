@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Pysanka store screenshots on an emulator. First pass: a look around (the keyboard, its panels and the
+# settings), the pictures and the labels on screen printed for review; the eight store screens follow.
+#   bash scripts/screenshots/shoot.sh path/to/app-debug.apk
+set -euo pipefail
+APK="$1"; PKG=ua.pysanka.debug; IME="$PKG/dev.patrickgold.florisboard.FlorisImeService"
+HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/../.."; TMP="$(mktemp -d)"
+OUT="$ROOT/review"; mkdir -p "$OUT"
+
+adb install -r "$APK" >/dev/null
+adb shell ime enable "$IME"; adb shell ime set "$IME"
+adb shell settings put system time_12_24 24
+adb shell settings put global sysui_demo_allowed 1
+demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
+demo enter; demo clock -e hhmm 1405; demo battery -e level 100 -e plugged false; demo notifications -e visible false
+
+dump() { adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1 || true; rm -f "$TMP/ui.xml"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb pull /sdcard/ui.xml "$TMP/ui.xml" >/dev/null 2>&1 || true; }
+labels() { dump; echo "--- labels: $1"; grep -o '\(text\|content-desc\)="[^"]\{1,50\}"[^>]*bounds="[^"]*"' "$TMP/ui.xml" | sed -E 's/(text|content-desc)="([^"]*)".*bounds="([^"]*)"/\1=\2 @\3/' | grep -v '=$' | head -80 || true; }
+shot() { sleep 2; adb exec-out screencap -p > "$OUT/$1.png"; echo "shot review/$1"; }
+chat() { adb shell am force-stop $PKG; adb shell am start -W -n $PKG/ua.pysanka.DemoActivity --es scene "$1" >/dev/null; sleep 6; }
+
+adb root >/dev/null; sleep 3
+adb shell "setprop persist.sys.locale uk-UA; setprop ctl.restart zygote"; sleep 10; adb wait-for-device
+for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 15
+demo enter; demo clock -e hhmm 1405; demo notifications -e visible false
+adb shell ime set "$IME"
+echo "IME: $(adb shell settings get secure default_input_method)"
+chat chat; shot e1_chat; labels chat
+chat clip; sleep 5; shot e2_clip; labels clip
+chat note; shot e3_note; labels note
+adb shell am start -W -n $PKG/dev.patrickgold.florisboard.SettingsLauncherAlias >/dev/null; sleep 6; shot e4_settings; labels settings
+adb shell input swipe 540 1900 540 600 800; sleep 2; shot e5_settings_down; labels settings_down
+adb logcat -d -t 120 '*:E' | grep -iv "chatty" | tail -40 || true

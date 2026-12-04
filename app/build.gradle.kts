@@ -125,6 +125,9 @@ android {
     buildTypes {
         named("debug") {
             applicationIdSuffix = ".debug"
+            // Also for x86_64 emulators (the store screenshots). The speech and dictation libraries stay
+            // ARM-only; they load only when those features are used, which the screenshots do not.
+            ndk { abiFilters += "x86_64" }
             versionNameSuffix = "-debug+${getGitCommitHash(short = true).get()}"
 
             isDebuggable = true
