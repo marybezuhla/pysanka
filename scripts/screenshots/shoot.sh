@@ -22,7 +22,13 @@ demo enter; demo clock -e hhmm 1405; demo battery -e level 100 -e plugged false;
 dump() { adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1 || true; rm -f "$TMP/ui.xml"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb pull /sdcard/ui.xml "$TMP/ui.xml" >/dev/null 2>&1 || true; }
 labels() { dump; echo "--- labels: $1"; grep -o '\(text\|content-desc\)="[^"]\{1,50\}"[^>]*bounds="[^"]*"' "$TMP/ui.xml" | sed -E 's/(text|content-desc)="([^"]*)".*bounds="([^"]*)"/\1=\2 @\3/' | grep -v '=$' | head -80 || true; }
 shot() { sleep 2; adb exec-out screencap -p > "$OUT/$1.png"; echo "shot review/$1"; }
-chat() { adb shell am force-stop $PKG; adb shell am start -W -n $PKG/ua.pysanka.DemoActivity --es scene "$1" >/dev/null; sleep 6; }
+# The chat window is in Pysanka's own package: it is restarted without stopping the package, which would
+# stop the keyboard too (Android then falls back to another one); Pysanka is chosen again every time.
+chat() {
+  adb shell ime set "$IME" >/dev/null
+  adb shell am start -W --activity-clear-task -n $PKG/ua.pysanka.DemoActivity --es scene "$1" >/dev/null; sleep 6
+  echo "keyboard: $(adb shell settings get secure default_input_method)"
+}
 
 adb root >/dev/null; sleep 3
 adb shell "setprop persist.sys.locale uk-UA; setprop ctl.restart zygote"; sleep 10; adb wait-for-device
