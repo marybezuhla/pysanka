@@ -66,6 +66,7 @@ import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -200,7 +201,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
     }
 
-    fun updateActiveEvaluators(action: () -> Unit = { }) = scope.launch {
+    fun updateActiveEvaluators(action: () -> Unit = { }): Job = scope.launch {
         activeEvaluatorGuard.withLock {
             action()
             val editorInfo = editorInstance.activeInfo
