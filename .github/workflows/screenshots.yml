@@ -55,6 +55,8 @@ jobs:
           yes | "$SDK/sdkmanager" --licenses >/dev/null || true
           "$SDK/sdkmanager" "emulator" "platform-tools" "$IMG" >/dev/null
           echo no | "$SDK/avdmanager" create avd -n shot -k "$IMG" -d pixel_6
+          # No hardware keyboard: with one, Pysanka shows only its suggestion strip, as on a real phone
+          echo "hw.keyboard=no" >> "$ANDROID_AVD_HOME/shot.avd/config.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds
           nohup "$ANDROID_HOME/emulator/emulator" -avd shot -no-window -no-audio -no-boot-anim -no-snapshot -accel on -gpu swiftshader_indirect > emulator.log 2>&1 &
           timeout 300 adb wait-for-device || { tail -60 emulator.log; echo "::error::emulator did not appear"; exit 1; }

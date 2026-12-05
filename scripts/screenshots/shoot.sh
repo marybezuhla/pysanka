@@ -14,6 +14,8 @@ adb shell pm list packages | grep pysanka || { echo "::error::Pysanka did not in
 for i in $(seq 1 15); do adb shell ime list -a -s | grep -q "$IME" && break; sleep 2; done
 adb shell ime list -a -s
 adb shell ime enable "$IME"; adb shell ime set "$IME"
+# The on-screen keys even if Android thinks a keyboard is plugged in
+adb shell settings put secure show_ime_with_hard_keyboard 1
 adb shell settings put system time_12_24 24
 adb shell settings put global sysui_demo_allowed 1
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
