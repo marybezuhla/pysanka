@@ -3,10 +3,9 @@
 # Pysanka the phone's keyboard, goes through its two setup steps as a person would (choosing the Beeswax and
 # Spruce themes, as in the other apps) and turns the clipboard history on; then photographs the eight store
 # screens in Ukrainian and in English into fastlane/.../phoneScreenshots: typing with suggestions, word
-# translation, the encrypted clipboard, lists and to-dos, the on-device AI panel, typing at night, the themes,
-# privacy. The text is typed into DemoActivity, a plain chat window with invented messages (debug build only).
+# the encrypted clipboard, privacy, lists and to-dos, emoji, typing at night, the themes, the settings. The text is typed into DemoActivity, a plain chat window with invented messages (debug build only).
 # The keyboard's own buttons are not in the accessibility tree, so they are tapped by place (Pixel 6, 1080×2400).
-# Then, for review only (review/, never in the store): the other buttons above the keys, a large font, a tablet.
+# Then, for review only (review/, never in the store): a narrow phone with a large font and a tablet.
 #   bash scripts/screenshots/shoot.sh path/to/app-debug.apk
 set -euo pipefail
 APK="$1"; PKG=ua.pysanka.debug; IME="$PKG/dev.patrickgold.florisboard.FlorisImeService"
@@ -42,9 +41,12 @@ chat() {
   adb shell am start -W --activity-clear-task -n $PKG/ua.pysanka.DemoActivity --es scene "$1" >/dev/null; sleep 6
 }
 settings() { adb shell am start -W --activity-clear-task -n $PKG/dev.patrickgold.florisboard.SettingsLauncherAlias >/dev/null; sleep 5; }
-# The buttons above the keys, by place: «›» opens the row (AI, translation, lists, …)
-BAR_Y=1621; OPEN_X=54; AI_X=175; TRANSLATE_X=289; LISTS_X=407; SWAP_X=525; SCAN_X=643; CAMERA_X=764; MORE_X=882
-bar() { adb shell input tap "$1" $BAR_Y; sleep 3; }
+# The buttons above the keys, by place: «›» opens the row of buttons, «⋯» the grid of all actions
+BAR_Y=1621; OPEN_X=54; MORE_X=882; GRID_CLIPBOARD="408 2080"; GRID_EMOJI="672 2080"; GLOBE="332 2196"
+kb() { adb exec-out screencap -p > "$TMP/kb.png"; python3 "$HERE/keyboard.py" "$1" "$TMP/kb.png"; }
+# The row remembers whether it was open: read it off the screen and turn it the way the picture needs
+row() { for i in 1 2 3; do [ "$(kb bar)" = "$1" ] && return 0; adb shell input tap $OPEN_X $BAR_Y; sleep 2; done; echo "::warning::the row did not turn $1"; }
+grid() { row open; adb shell input tap $MORE_X $BAR_Y; sleep 3; adb shell input tap $1; sleep 3; }
 s() { grep -ho "name=\"$2\">[^<]*" "$ROOT/app/src/main/res/$1/"strings*.xml | head -1 | cut -d'>' -f2 | sed "s/\\\\'/'/g"; }
 
 locale() {
@@ -68,24 +70,21 @@ run() {
   OUT="$ROOT/fastlane/metadata/android/$LANG_DIR/images/phoneScreenshots"; rm -rf "$OUT"; mkdir -p "$OUT"
   # A few invented items copied while Pysanka is on: the clipboard history has something to show
   chat clip; sleep 6
-  chat chat; shot 01_typing
-  chat translate; bar $OPEN_X; bar $TRANSLATE_X; sleep 2; shot 02_translate
-  chat chat; bar $OPEN_X; bar $MORE_X; shot 03_more_candidate
-  chat note; shot 04_lists
-  chat chat; bar $OPEN_X; bar $AI_X; sleep 2; shot 05_ai
-  adb shell cmd uimode night yes >/dev/null; chat chat; shot 06_typing_night; adb shell cmd uimode night no >/dev/null
+  chat chat; row closed; shot 01_typing
+  chat chat; grid "$GRID_CLIPBOARD"; shot 02_clipboard
+  settings; tap "$(s $RES pysanka__settings__privacy)"; sleep 2; shot 03_privacy
+  chat note; row closed; shot 04_lists
+  chat chat; grid "$GRID_EMOJI"; shot 05_emoji
+  adb shell cmd uimode night yes >/dev/null; chat chat; row closed; shot 06_typing_night; adb shell cmd uimode night no >/dev/null
   settings; tap "$(s $RES pysanka__settings__look)"; sleep 2; shot 07_themes
-  settings; tap "$(s $RES pysanka__settings__privacy)"; sleep 2; shot 08_privacy
-  # The other buttons above the keys, for choosing the clipboard picture (review only)
-  local R="$ROOT/review"; mkdir -p "$R"
-  for b in SWAP SCAN CAMERA; do chat chat; bar $OPEN_X; eval "bar \$${b}_X"; adb exec-out screencap -p > "$R/${LANG_DIR}_bar_$b.png"; echo "shot review/${LANG_DIR}_bar_$b"; done
-  chat chat; adb shell input swipe 600 2000 600 1700 300; sleep 2; adb exec-out screencap -p > "$R/${LANG_DIR}_swipe_up.png"
+  settings; shot 08_settings
 }
 
 run uk values-uk
 locale en-US
-# The keyboard to English: the globe key, once
-chat chat; adb shell input tap 332 2196; sleep 2
+# The keyboard to English: the globe key, until the space bar's label changes
+chat chat; row closed; W0=$(kb space)
+for i in 1 2 3; do adb shell input tap $GLOBE; sleep 3; [ "$(kb space)" != "$W0" ] && break; done
 run en-US values
 
 # For review: a narrow phone with a large font, and a tablet by day and at night
