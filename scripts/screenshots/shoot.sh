@@ -67,12 +67,16 @@ settings
 tap_if "$(s values-uk setup__select_ime__switch_keyboard_btn)"; tap_if "Pysanka Debug"; sleep 2
 tap "Віск"; swipe_up; tap "Смерека"; swipe_up; tap "$(s values-uk setup__finish_up__finish_btn)"
 tap "$(s values-uk pysanka__settings__clipboard)"; tap "$(s values-uk pysanka__clipboard__history)"
+mkdir -p "$ROOT/review"; adb exec-out screencap -p > "$ROOT/review/setup_clipboard.png"
 
 run() {
   local RES="$2"; LANG_DIR="$1"
   OUT="$ROOT/fastlane/metadata/android/$LANG_DIR/images/phoneScreenshots"; rm -rf "$OUT"; mkdir -p "$OUT"
   # A few invented items copied while Pysanka is on: the clipboard history has something to show
+  adb logcat -c
   chat clip; sleep 12
+  grid "$GRID_CLIPBOARD"; adb exec-out screencap -p > "$ROOT/review/clip_scene_$LANG_DIR.png"
+  echo "--- clipboard log"; adb logcat -d | grep -i "clip" | tail -30 || true; echo "--- end"
   chat chat; row closed; shot 01_typing
   chat chat; grid "$GRID_CLIPBOARD"; shot 02_clipboard
   settings; tap "$(s $RES pysanka__settings__privacy)"; sleep 2; shot 03_privacy
