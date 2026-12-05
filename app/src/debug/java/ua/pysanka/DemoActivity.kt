@@ -84,10 +84,10 @@ class DemoActivity : Activity() {
         else listOf("Cherry pie: 300 g flour, 200 g cherries", "https://example.org/recipes/cherry-pie", "+380 00 123 45 67")
         val cm = clipboardManager().value
         val h = Handler(Looper.getMainLooper())
-        var pinnedDone = false
+        // Once open: emptied first (the other language's items are not left behind), then filled
+        fun fill() { cm.pysankaAddPinned(pinned); cm.pysankaAddToHistory(items) }
         fun attempt(left: Int) {
-            if (!pinnedDone) pinnedDone = cm.pysankaAddPinned(pinned)
-            if (pinnedDone && cm.pysankaAddToHistory(items)) return
+            if (cm.isHistoryOpen()) { cm.clearFullHistory(); h.postDelayed({ fill() }, 1500L); return }
             if (left > 0) h.postDelayed({ attempt(left - 1) }, 1000L)
         }
         h.postDelayed({ attempt(30) }, 2000L)
