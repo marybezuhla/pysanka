@@ -21,7 +21,8 @@ import java.util.Locale
 /**
  * Debug build only. A plain chat window with invented messages and a text field at the bottom, so the
  * store screenshots show Pysanka in use. Extras: "scene" = "chat" (a word half typed, for suggestions),
- * "note" (a to-do list) or "clip" (also puts a few invented items on the clipboard for its history).
+ * "translate" (a whole word at the cursor), "note" (a to-do list) or "clip" (also puts a few invented items
+ * on the clipboard for its history).
  */
 class DemoActivity : Activity() {
     private val uk get() = Locale.getDefault().language == "uk"
@@ -71,7 +72,8 @@ class DemoActivity : Activity() {
 
     private fun text(scene: String) = when (scene) {
         "note" -> if (uk) "Купити до суботи:\n☑ борошно\n☑ вишні\n☐ цукор\n☐ свічки" else "To buy by Saturday:\n☑ flour\n☑ cherries\n☐ sugar\n☐ candles"
-        else -> if (uk) "Дякую! Буду о сьомій, принесу пиріг з виш" else "Thank you! I'll be there at seven and bring a cherry pi"
+        "translate" -> if (uk) "Дякую! Буду о сьомій, принесу пиріг з вишнями" else "Thank you! I'll be there at seven and bring a cherry pie"
+        else -> if (uk) "Дякую! Буду о сьомій, принесу пиріг з вишн" else "Thank you! I'll be there at seven and bring a cherry pi"
     }
 
     /** Invented items, one after another, so the clipboard history has something to show. */
