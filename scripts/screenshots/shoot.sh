@@ -41,7 +41,10 @@ tapl "Віск" || true; adb shell input swipe 540 1900 540 900 800; sleep 2; ta
 adb shell input swipe 540 1900 540 600 800; sleep 2; tapl "До налаштувань" || true; shot e7_settings_home
 tapl "Буфер" || true; shot e8_clip_section; labels clip_section
 tapl "Зберігати історію буфера" || true; shot e9_clip_on
+echo "--- prefs files"; adb shell run-as $PKG find files shared_prefs -maxdepth 3 2>/dev/null | head -20 || true
+echo "--- theme prefs"; adb shell run-as $PKG sh -c 'cat files/jetpref_datastore/* 2>/dev/null; cat files/*/*.json 2>/dev/null' | tr ',' '\n' | grep -i "theme" | head -20 || true
 chat clip; sleep 6; shot f1_clip_chat
+echo "--- theme log"; adb logcat -d | grep -iE "theme|snygg|extension|stylesheet" | tail -30 || true
 adb shell input tap 60 1573; sleep 3; shot f2_expanded
 adb shell input tap 60 1573; sleep 2
 chat chat; shot f3_chat
