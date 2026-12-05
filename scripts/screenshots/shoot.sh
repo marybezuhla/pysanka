@@ -64,7 +64,11 @@ locale() {
   adb root >/dev/null; sleep 3
   adb shell "setprop persist.sys.locale $1; setprop ctl.restart zygote"; sleep 10; adb wait-for-device
   for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 15
-  unlock_phone; statusbar; adb shell cmd uimode night no >/dev/null; adb shell ime set "$IME" >/dev/null
+  unlock_phone
+  # The keyboard started while the phone was still locked comes up without keys after unlocking;
+  # it is restarted (its process only: the package is not stopped) so the pictures show the keys
+  P=$(adb shell pidof $PKG | tr -d '\r'); [ -n "$P" ] && adb shell kill $P; sleep 3
+  statusbar; adb shell cmd uimode night no >/dev/null; adb shell ime set "$IME" >/dev/null
 }
 
 # Once: the two setup steps, the themes, the clipboard history (all in Ukrainian; they stay for English)
@@ -82,7 +86,6 @@ run() {
   # A few invented items in the clipboard history (put there by the chat window itself)
   chat clip; sleep 12
   chat chat; row closed; shot 01_typing
-  echo "--- key log"; P=$(adb shell pidof $PKG | tr -d '\r'); adb logcat -d -b crash | tail -40 || true; adb logcat -d --pid=$P '*:W' | grep -v "^-" | tail -60 || true; echo "--- end"
   chat chat; grid "$GRID_CLIPBOARD"; shot 02_clipboard
   settings; tap "$(s $RES pysanka__settings__privacy)"; sleep 2; shot 03_privacy
   chat note; row closed; shot 04_lists
