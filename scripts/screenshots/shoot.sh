@@ -67,7 +67,7 @@ locale() {
   unlock_phone
   # The keyboard started while the phone was still locked comes up without keys after unlocking;
   # it is restarted (its process only: the package is not stopped) so the pictures show the keys
-  P=$(adb shell pidof $PKG | tr -d '\r'); [ -n "$P" ] && adb shell kill $P; sleep 3
+  P=$(adb shell pidof $PKG | tr -d '\r' || true); if [ -n "$P" ]; then adb shell kill $P || true; fi; sleep 3
   statusbar; adb shell cmd uimode night no >/dev/null; adb shell ime set "$IME" >/dev/null
 }
 
