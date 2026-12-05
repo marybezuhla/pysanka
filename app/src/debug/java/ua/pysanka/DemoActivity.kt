@@ -1,8 +1,6 @@
 package ua.pysanka
 
 import android.app.Activity
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -16,6 +14,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import dev.patrickgold.florisboard.clipboardManager
 import java.util.Locale
 
 /**
@@ -74,14 +73,24 @@ class DemoActivity : Activity() {
         else -> if (uk) "Дякую! Буду о сьомій, принесу пиріг з вишн" else "Thank you! I'll be there at seven and bring a cherry pi"
     }
 
-    /** Invented items, one after another, so the clipboard history has something to show. */
+    /**
+     * Invented items for the clipboard history, put there through the keyboard's own history (this window
+     * runs in Pysanka's process): the encrypted history opens only with the keyboard, so it is tried
+     * until it is open. The address is pinned, as a template would be; the newest item ends up on top.
+     */
     private fun seedClipboard() {
-        val items = if (uk) listOf("вул. Садова, 12, Біла Церква", "+380 00 123 45 67", "https://example.org/recipes/cherry-pie", "Пиріг з вишнями: 300 г борошна, 200 г вишень")
-        else listOf("12 Garden Street, Bila Tserkva", "+380 00 123 45 67", "https://example.org/recipes/cherry-pie", "Cherry pie: 300 g flour, 200 g cherries")
-        val cm = getSystemService(ClipboardManager::class.java)
+        val pinned = if (uk) "вул. Садова, 12, Біла Церква" else "12 Garden Street, Bila Tserkva"
+        val items = if (uk) listOf("Пиріг з вишнями: 300 г борошна, 200 г вишень", "https://example.org/recipes/cherry-pie", "+380 00 123 45 67")
+        else listOf("Cherry pie: 300 g flour, 200 g cherries", "https://example.org/recipes/cherry-pie", "+380 00 123 45 67")
+        val cm = clipboardManager().value
         val h = Handler(Looper.getMainLooper())
-        // Copied once the keyboard is up and listening, one by one, so each lands in its history
-        items.forEachIndexed { i, t -> h.postDelayed({ cm.setPrimaryClip(ClipData.newPlainText("demo", t)) }, 4000L + i * 1500L) }
+        var pinnedDone = false
+        fun attempt(left: Int) {
+            if (!pinnedDone) pinnedDone = cm.pysankaAddPinned(pinned)
+            if (pinnedDone && cm.pysankaAddToHistory(items)) return
+            if (left > 0) h.postDelayed({ attempt(left - 1) }, 1000L)
+        }
+        h.postDelayed({ attempt(30) }, 2000L)
     }
 
     private fun bubble(msg: String, mine: Boolean, night: Boolean): View = TextView(this).apply {
