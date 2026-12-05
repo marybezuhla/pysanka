@@ -75,8 +75,8 @@ class DemoActivity : Activity() {
 
     /**
      * Invented items for the clipboard history, put there through the keyboard's own history (this window
-     * runs in Pysanka's process): the encrypted history opens only with the keyboard, so it is tried
-     * until it is open. The address is pinned, as a template would be; the newest item ends up on top.
+     * runs in Pysanka's process): the encrypted history opens only with the keyboard (and only on a
+     * phone with a screen lock), so it is tried until it is open. The address is pinned, as a template would be; the newest item ends up on top.
      */
     private fun seedClipboard() {
         val pinned = if (uk) "вул. Садова, 12, Біла Церква" else "12 Garden Street, Bila Tserkva"
@@ -87,7 +87,6 @@ class DemoActivity : Activity() {
         var pinnedDone = false
         fun attempt(left: Int) {
             if (!pinnedDone) pinnedDone = cm.pysankaAddPinned(pinned)
-            android.util.Log.i("PysankaDemo", "history open=${cm.isHistoryOpen()} pinned=$pinnedDone left=$left")
             if (pinnedDone && cm.pysankaAddToHistory(items)) return
             if (left > 0) h.postDelayed({ attempt(left - 1) }, 1000L)
         }

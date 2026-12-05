@@ -52,11 +52,19 @@ row() { for i in 1 2 3; do [ "$(kb bar)" = "$1" ] && return 0; adb shell input t
 grid() { row open; adb shell input tap $MORE_X $BAR_Y; sleep 3; adb shell input tap $1; sleep 3; }
 s() { grep -ho "name=\"$2\">[^<]*" "$ROOT/app/src/main/res/$1/"strings*.xml | head -1 | cut -d'>' -f2 | sed "s/\\\\'/'/g"; }
 
+# A screen lock, as on a real phone: the encrypted clipboard history keeps its key in the phone's
+# keystore, which gives it only on a phone with a lock (without one the history never opens)
+PIN=1590
+adb shell locksettings set-pin "$PIN" >/dev/null
+unlock_phone() {
+  adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 2
+  adb shell input text "$PIN"; adb shell input keyevent KEYCODE_ENTER; sleep 4
+}
 locale() {
   adb root >/dev/null; sleep 3
   adb shell "setprop persist.sys.locale $1; setprop ctl.restart zygote"; sleep 10; adb wait-for-device
   for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 15
-  statusbar; adb shell cmd uimode night no >/dev/null; adb shell ime set "$IME" >/dev/null
+  unlock_phone; statusbar; adb shell cmd uimode night no >/dev/null; adb shell ime set "$IME" >/dev/null
 }
 
 # Once: the two setup steps, the themes, the clipboard history (all in Ukrainian; they stay for English)
@@ -72,8 +80,7 @@ run() {
   local RES="$2"; LANG_DIR="$1"
   OUT="$ROOT/fastlane/metadata/android/$LANG_DIR/images/phoneScreenshots"; rm -rf "$OUT"; mkdir -p "$OUT"
   # A few invented items in the clipboard history (put there by the chat window itself)
-  adb logcat -c; chat clip; sleep 12
-  echo "--- demo log"; adb logcat -d | grep -iE "PysankaDemo|Vault|SecureClip|sqlcipher|Keystore|AndroidRuntime|ClipboardManager" | tail -40 || true; echo "--- end"
+  chat clip; sleep 12
   chat chat; row closed; shot 01_typing
   chat chat; grid "$GRID_CLIPBOARD"; shot 02_clipboard
   settings; tap "$(s $RES pysanka__settings__privacy)"; sleep 2; shot 03_privacy
