@@ -28,10 +28,12 @@ tap() {
   for i in 1 2 3 4 5; do
     dump
     if XY=$(python3 "$HERE/find.py" "$TMP/ui.xml" "$1"); then adb shell input tap $XY; sleep 2; return 0; fi
-    sleep 2
+    anr; sleep 2
   done
   echo "::error::'$1' not found on screen"; grep -o 'text="[^"]\{1,40\}' "$TMP/ui.xml" | head -40 || true; return 1
 }
+# A slow start right after a restart can bring up «isn't responding»: it is waited out, never closed
+anr() { for w in Wait Зачекати; do if XY=$(python3 "$HERE/find.py" "$TMP/ui.xml" "$w"); then echo "waited out a slow start"; adb shell input tap $XY; sleep 5; fi; done; }
 tap_if() { dump; if XY=$(python3 "$HERE/find.py" "$TMP/ui.xml" "$1"); then adb shell input tap $XY; sleep 2; fi; return 0; }
 shot() { sleep 2; adb exec-out screencap -p > "$OUT/$1.png"; echo "shot $LANG_DIR/$1"; }
 swipe_up() { adb shell input swipe 540 1900 540 700 800; sleep 2; }
@@ -67,7 +69,8 @@ locale() {
   unlock_phone
   # The keyboard started while the phone was still locked comes up without keys after unlocking;
   # it is restarted (its process only: the package is not stopped) so the pictures show the keys
-  P=$(adb shell pidof $PKG | tr -d '\r' || true); if [ -n "$P" ]; then adb shell kill $P || true; fi; sleep 3
+  P=$(adb shell pidof $PKG | tr -d '\r' || true); if [ -n "$P" ]; then adb shell kill $P || true; fi; sleep 15
+  dump; anr
   statusbar; adb shell cmd uimode night no >/dev/null; adb shell ime set "$IME" >/dev/null
 }
 
@@ -99,7 +102,7 @@ run uk values-uk
 locale en-US
 # The keyboard to English: the globe key, until the space bar's label changes
 # (the keyboard was just restarted: it is given time to come up with its keys first)
-chat chat; sleep 8; chat chat; row closed; W0=$(kb space)
+chat chat; sleep 8; dump; anr; chat chat; row closed; W0=$(kb space)
 for i in 1 2 3 4 5; do adb shell input tap $GLOBE; sleep 4; [ "$(kb space)" != "$W0" ] && break; done
 [ "$(kb space)" != "$W0" ] || echo "::warning::the keyboard did not switch to English"
 run en-US values
