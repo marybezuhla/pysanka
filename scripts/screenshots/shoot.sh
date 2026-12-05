@@ -58,7 +58,8 @@ locale() {
 OUT="$TMP"; LANG_DIR=setup
 locale uk-UA
 settings
-tap "$(s values-uk setup__select_ime__switch_keyboard_btn)"; tap "Pysanka Debug"; sleep 2
+# Step two is already done when Android took Pysanka at once; otherwise through the keyboard picker
+tap_if "$(s values-uk setup__select_ime__switch_keyboard_btn)"; tap_if "Pysanka Debug"; sleep 2
 tap "Віск"; swipe_up; tap "Смерека"; swipe_up; tap "$(s values-uk setup__finish_up__finish_btn)"
 tap "$(s values-uk pysanka__settings__clipboard)"; tap "$(s values-uk pysanka__clipboard__history)"
 
