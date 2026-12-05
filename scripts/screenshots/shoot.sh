@@ -44,7 +44,7 @@ chat() {
 settings() { adb shell am start -W --activity-clear-task -n $PKG/dev.patrickgold.florisboard.SettingsLauncherAlias >/dev/null; sleep 5; }
 # The buttons above the keys, by place: «›» opens the row of buttons, «⋯» the grid of all actions
 BAR_Y=1621; OPEN_X=54; MORE_X=882; GRID_CLIPBOARD="408 2080"; GRID_EMOJI="672 2080"; GLOBE="332 2196"
-kb() { adb exec-out screencap -p > "$TMP/kb.png"; python3 "$HERE/keyboard.py" "$1" "$TMP/kb.png"; }
+kb() { adb exec-out screencap > "$TMP/kb.raw"; python3 "$HERE/keyboard.py" "$1" "$TMP/kb.raw"; }
 # The row remembers whether it was open: read it off the screen and turn it the way the picture needs
 row() { for i in 1 2 3; do [ "$(kb bar)" = "$1" ] && return 0; adb shell input tap $OPEN_X $BAR_Y; sleep 2; done; echo "::warning::the row did not turn $1"; }
 grid() { row open; adb shell input tap $MORE_X $BAR_Y; sleep 3; adb shell input tap $1; sleep 3; }
