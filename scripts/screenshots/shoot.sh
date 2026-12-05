@@ -72,7 +72,8 @@ run() {
   local RES="$2"; LANG_DIR="$1"
   OUT="$ROOT/fastlane/metadata/android/$LANG_DIR/images/phoneScreenshots"; rm -rf "$OUT"; mkdir -p "$OUT"
   # A few invented items in the clipboard history (put there by the chat window itself)
-  chat clip; sleep 12
+  adb logcat -c; chat clip; sleep 12
+  echo "--- demo log"; adb logcat -d | grep -iE "PysankaDemo|Vault|SecureClip|sqlcipher|Keystore|AndroidRuntime|ClipboardManager" | tail -40 || true; echo "--- end"
   chat chat; row closed; shot 01_typing
   chat chat; grid "$GRID_CLIPBOARD"; shot 02_clipboard
   settings; tap "$(s $RES pysanka__settings__privacy)"; sleep 2; shot 03_privacy

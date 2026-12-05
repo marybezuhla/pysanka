@@ -87,6 +87,7 @@ class DemoActivity : Activity() {
         var pinnedDone = false
         fun attempt(left: Int) {
             if (!pinnedDone) pinnedDone = cm.pysankaAddPinned(pinned)
+            android.util.Log.i("PysankaDemo", "history open=${cm.isHistoryOpen()} pinned=$pinnedDone left=$left")
             if (pinnedDone && cm.pysankaAddToHistory(items)) return
             if (left > 0) h.postDelayed({ attempt(left - 1) }, 1000L)
         }
