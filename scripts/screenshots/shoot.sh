@@ -44,6 +44,8 @@ chat() {
 settings() { adb shell am start -W --activity-clear-task -n $PKG/dev.patrickgold.florisboard.SettingsLauncherAlias >/dev/null; sleep 5; }
 # The buttons above the keys, by place: «›» opens the row of buttons, «⋯» the grid of all actions
 BAR_Y=1621; OPEN_X=54; MORE_X=882; GRID_CLIPBOARD="408 2080"; GRID_EMOJI="672 2080"; GLOBE="332 2196"
+# In the emoji panel: the «food and drink» tab (the chat is about a pie)
+EMOJI_FOOD="486 1620"
 kb() { adb exec-out screencap > "$TMP/kb.raw"; python3 "$HERE/keyboard.py" "$1" "$TMP/kb.raw"; }
 # The row remembers whether it was open: read it off the screen and turn it the way the picture needs
 row() { for i in 1 2 3; do [ "$(kb bar)" = "$1" ] && return 0; adb shell input tap $OPEN_X $BAR_Y; sleep 2; done; echo "::warning::the row did not turn $1"; }
@@ -70,12 +72,12 @@ run() {
   local RES="$2"; LANG_DIR="$1"
   OUT="$ROOT/fastlane/metadata/android/$LANG_DIR/images/phoneScreenshots"; rm -rf "$OUT"; mkdir -p "$OUT"
   # A few invented items copied while Pysanka is on: the clipboard history has something to show
-  chat clip; sleep 6
+  chat clip; sleep 12
   chat chat; row closed; shot 01_typing
   chat chat; grid "$GRID_CLIPBOARD"; shot 02_clipboard
   settings; tap "$(s $RES pysanka__settings__privacy)"; sleep 2; shot 03_privacy
   chat note; row closed; shot 04_lists
-  chat chat; grid "$GRID_EMOJI"; shot 05_emoji
+  chat chat; grid "$GRID_EMOJI"; adb shell input tap $EMOJI_FOOD; sleep 2; shot 05_emoji
   adb shell cmd uimode night yes >/dev/null; chat chat; row closed; shot 06_typing_night; adb shell cmd uimode night no >/dev/null
   settings; tap "$(s $RES pysanka__settings__look)"; sleep 2; shot 07_themes
   settings; shot 08_settings

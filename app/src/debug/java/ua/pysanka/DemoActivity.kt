@@ -80,7 +80,8 @@ class DemoActivity : Activity() {
         else listOf("12 Garden Street, Bila Tserkva", "+380 00 123 45 67", "https://example.org/recipes/cherry-pie", "Cherry pie: 300 g flour, 200 g cherries")
         val cm = getSystemService(ClipboardManager::class.java)
         val h = Handler(Looper.getMainLooper())
-        items.forEachIndexed { i, t -> h.postDelayed({ cm.setPrimaryClip(ClipData.newPlainText("demo", t)) }, 800L + i * 900L) }
+        // Copied once the keyboard is up and listening, one by one, so each lands in its history
+        items.forEachIndexed { i, t -> h.postDelayed({ cm.setPrimaryClip(ClipData.newPlainText("demo", t)) }, 4000L + i * 1500L) }
     }
 
     private fun bubble(msg: String, mine: Boolean, night: Boolean): View = TextView(this).apply {
