@@ -98,8 +98,10 @@ run() {
 run uk values-uk
 locale en-US
 # The keyboard to English: the globe key, until the space bar's label changes
-chat chat; row closed; W0=$(kb space)
-for i in 1 2 3; do adb shell input tap $GLOBE; sleep 3; [ "$(kb space)" != "$W0" ] && break; done
+# (the keyboard was just restarted: it is given time to come up with its keys first)
+chat chat; sleep 8; chat chat; row closed; W0=$(kb space)
+for i in 1 2 3 4 5; do adb shell input tap $GLOBE; sleep 4; [ "$(kb space)" != "$W0" ] && break; done
+[ "$(kb space)" != "$W0" ] || echo "::warning::the keyboard did not switch to English"
 run en-US values
 
 # For review: a narrow phone with a large font, and a tablet by day and at night
