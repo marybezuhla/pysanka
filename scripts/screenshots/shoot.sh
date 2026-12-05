@@ -2,8 +2,9 @@
 # Takes the store screenshots on a running emulator (no hardware keyboard): installs the debug APK, makes
 # Pysanka the phone's keyboard, goes through its two setup steps as a person would (choosing the Beeswax and
 # Spruce themes, as in the other apps) and turns the clipboard history on; then photographs the eight store
-# screens in Ukrainian and in English into fastlane/.../phoneScreenshots: typing with suggestions, word
-# the encrypted clipboard, privacy, lists and to-dos, emoji, typing at night, the themes, the settings. The text is typed into DemoActivity, a plain chat window with invented messages (debug build only).
+# screens in Ukrainian and in English into fastlane/.../phoneScreenshots: typing with suggestions, the
+# encrypted clipboard, privacy, lists and to-dos, emoji, typing at night, the themes, the settings.
+# The text is typed into DemoActivity, a plain chat window with invented messages (debug build only).
 # The keyboard's own buttons are not in the accessibility tree, so they are tapped by place (Pixel 6, 1080×2400).
 # Then, for review only (review/, never in the store): a narrow phone with a large font and a tablet.
 #   bash scripts/screenshots/shoot.sh path/to/app-debug.apk
