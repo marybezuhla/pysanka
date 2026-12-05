@@ -32,7 +32,10 @@ class DemoActivity : Activity() {
         val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
         val page = if (night) Color.rgb(24, 26, 24) else Color.rgb(246, 243, 236)
         val ink = if (night) Color.rgb(232, 230, 222) else Color.rgb(32, 34, 30)
+        actionBar?.hide()
         window.statusBarColor = page; window.navigationBarColor = page
+        // Dark status-bar icons on the light page
+        if (!night) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(page); fitsSystemWindows = true }
         root.addView(TextView(this).apply {
             text = if (scene == "note") (if (uk) "Нотатка" else "Note") else (if (uk) "Оксана" else "Oksana")
@@ -51,7 +54,8 @@ class DemoActivity : Activity() {
         root.addView(field, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(12), dp(6), dp(12), dp(10)) })
         setContentView(root)
         field.requestFocus()
-        field.postDelayed({ getSystemService(InputMethodManager::class.java).showSoftInput(field, 0) }, 600)
+        // The keyboard comes up once the window has focus (asked again a little later: the first start is slow)
+        for (delay in listOf(600L, 2000L)) field.postDelayed({ field.requestFocus(); getSystemService(InputMethodManager::class.java).showSoftInput(field, 0) }, delay)
         if (scene == "clip") seedClipboard()
     }
 

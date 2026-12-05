@@ -35,8 +35,14 @@ chat clip; sleep 5; shot e2_clip; labels clip
 chat note; shot e3_note; labels note
 adb shell am start -W -n $PKG/dev.patrickgold.florisboard.SettingsLauncherAlias >/dev/null; sleep 6; shot e4_settings; labels settings
 tapl() { dump; XY=$(python3 "$HERE/find.py" "$TMP/ui.xml" "$1") && { adb shell input tap $XY; sleep 3; return 0; }; echo "not found: $1"; return 1; }
-tapl "Перемкнути клавіатуру" || true; shot e5_picker; labels picker
-tapl "Pysanka Debug" || tapl "Писанка" || true; sleep 2; shot e6_after_pick; labels after_pick
-adb shell input swipe 540 1900 540 600 800; sleep 2; tapl "До налаштувань" || true; shot e7_settings_home; labels settings_home
-chat chat; shot e8_chat_again; labels chat_again
-adb logcat -d -t 120 '*:E' | grep -iv "chatty" | tail -40 || true
+tapl "Перемкнути клавіатуру" || true; tapl "Pysanka Debug" || true; sleep 2
+# The default themes of the store pictures, as in Tarilka: Beeswax by day, Spruce at night
+tapl "Віск" || true; adb shell input swipe 540 1900 540 900 800; sleep 2; tapl "Смерека" || true; shot e6_themes_chosen; labels themes
+adb shell input swipe 540 1900 540 600 800; sleep 2; tapl "До налаштувань" || true; shot e7_settings_home
+tapl "Буфер" || true; shot e8_clip_section; labels clip_section
+tapl "Зберігати історію буфера" || true; shot e9_clip_on
+chat clip; sleep 6; shot f1_clip_chat
+adb shell input tap 60 1573; sleep 3; shot f2_expanded
+adb shell input tap 60 1573; sleep 2
+chat chat; shot f3_chat
+adb shell cmd uimode night yes >/dev/null; chat chat; shot f4_chat_night; adb shell cmd uimode night no >/dev/null
