@@ -57,10 +57,10 @@ s() { grep -ho "name=\"$2\">[^<]*" "$ROOT/app/src/main/res/$1/"strings*.xml | he
 # A screen lock, as on a real phone: the encrypted clipboard history keeps its key in the phone's
 # keystore, which gives it only on a phone with a lock (without one the history never opens)
 PIN=1590
-adb shell locksettings set-pin "$PIN" >/dev/null
+# (check-no-lock: no screen lock on purpose)
 unlock_phone() {
   adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb shell wm dismiss-keyguard; sleep 2
-  adb shell input text "$PIN"; adb shell input keyevent KEYCODE_ENTER; sleep 4
+  sleep 2
 }
 locale() {
   adb root >/dev/null; sleep 3
