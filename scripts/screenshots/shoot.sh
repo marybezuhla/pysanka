@@ -82,6 +82,7 @@ run() {
   # A few invented items in the clipboard history (put there by the chat window itself)
   chat clip; sleep 12
   chat chat; row closed; shot 01_typing
+  echo "--- key log"; P=$(adb shell pidof $PKG | tr -d '\r'); adb logcat -d -b crash | tail -40 || true; adb logcat -d --pid=$P '*:W' | grep -v "^-" | tail -60 || true; echo "--- end"
   chat chat; grid "$GRID_CLIPBOARD"; shot 02_clipboard
   settings; tap "$(s $RES pysanka__settings__privacy)"; sleep 2; shot 03_privacy
   chat note; row closed; shot 04_lists
