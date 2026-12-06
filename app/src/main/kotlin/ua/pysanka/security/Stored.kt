@@ -13,7 +13,7 @@ import javax.crypto.SecretKey
 
 /**
  * Pysanka: a key in the phone's hardware keystore: AES-256 for GCM, never leaving the hardware,
- * StrongBox when the phone has it and, on Android 9+, usable only while the phone is unlocked.
+ * StrongBox when the phone has it and, on Android 15+, usable only while the phone is unlocked.
  * One place for every key Pysanka keeps (the clipboard's, the style samples').
  */
 object HardwareKey {
@@ -34,9 +34,12 @@ object HardwareKey {
             setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             setKeySize(256)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                setUnlockedDeviceRequired(true)
                 if (strongBox) setIsStrongBoxBacked(true)
             }
+            // Only from Android 15, as Android's own documentation advises: on Android 12 to 14 such a key
+            // cannot be made or used on a phone without a screen lock (so the clipboard history, the learned
+            // words and the text replacements would never open), and removing the lock deletes it
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) setUnlockedDeviceRequired(true)
         }.build()
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         return try {
