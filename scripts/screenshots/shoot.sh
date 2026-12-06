@@ -66,12 +66,18 @@ locale() {
   adb root >/dev/null; sleep 3
   adb shell "setprop persist.sys.locale $1; setprop ctl.restart zygote"; sleep 10; adb wait-for-device
   for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 15
-  unlock_phone
-  # The keyboard started while the phone was still locked comes up without keys after unlocking;
-  # it is restarted (its process only: the package is not stopped) so the pictures show the keys
-  P=$(adb shell pidof $PKG | tr -d '\r' || true); if [ -n "$P" ]; then adb shell kill $P || true; fi; sleep 15
-  dump; anr
+  unlock_phone; dump; anr
   statusbar; adb shell cmd uimode night no >/dev/null; adb shell ime set "$IME" >/dev/null
+  keys_after_unlock
+}
+# A check, not only pictures: the keyboard started while the phone was still locked must show its keys
+# after the unlock (as after a phone's reboot), with no restart of its own
+keys_after_unlock() {
+  [ "$(adb shell pm list packages $PKG | tr -d '\r')" = "package:$PKG" ] || return 0
+  chat chat
+  for i in $(seq 1 10); do [ "$(kb space)" -gt 0 ] && { echo "keys are there after the unlock"; return 0; }; sleep 2; done
+  mkdir -p "$ROOT/review"; adb exec-out screencap -p > "$ROOT/review/no_keys_after_unlock.png" || true
+  echo "::error::the keyboard has no keys after unlocking the phone"; exit 1
 }
 
 # Once: the two setup steps, the themes, the clipboard history (all in Ukrainian; they stay for English)
@@ -101,7 +107,7 @@ run() {
 run uk values-uk
 locale en-US
 # The keyboard to English: the globe key, until the space bar's label changes
-# (the keyboard was just restarted: it is given time to come up with its keys first)
+# (the phone was just restarted: the keyboard is given time to settle first)
 chat chat; sleep 8; dump; anr; chat chat; row closed; W0=$(kb space)
 for i in 1 2 3 4 5; do adb shell input tap $GLOBE; sleep 4; [ "$(kb space)" != "$W0" ] && break; done
 [ "$(kb space)" != "$W0" ] || echo "::warning::the keyboard did not switch to English"

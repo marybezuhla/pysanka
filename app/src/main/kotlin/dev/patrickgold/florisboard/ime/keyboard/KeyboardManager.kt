@@ -66,7 +66,9 @@ import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -117,6 +119,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     private var lastToastReference = WeakReference<Toast>(null)
 
     private val activeEvaluatorGuard = Mutex(locked = false)
+    // Pysanka: how many times in a row the letters came out without keys (see updateActiveEvaluators)
+    private var emptyRetries = 0
     private var activeEvaluatorVersion = AtomicInteger(0)
     val activeEvaluator: StateFlow<ComputingEvaluator>
         field = MutableStateFlow<ComputingEvaluator>(DefaultComputingEvaluator)
@@ -140,6 +144,14 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
 
     init {
         scope.launch(Dispatchers.Main.immediate) {
+            // Pysanka: a layout is looked up both in the parsed resources and in the extension list,
+            // which can arrive a moment later (after a reboot with a screen lock, the keyboard starts
+            // before the unlock and everything loads again after it). Either one changing recomputes
+            extensionManager.extensions.collectIn(scope) {
+                updateActiveEvaluators {
+                    keyboardCache.clear()
+                }
+            }
             resources.anyChangedVersion.collectIn(scope) {
                 updateActiveEvaluators {
                     keyboardCache.clear()
@@ -189,7 +201,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
     }
 
-    fun updateActiveEvaluators(action: () -> Unit = { }) = scope.launch {
+    fun updateActiveEvaluators(action: () -> Unit = { }): Job = scope.launch {
         activeEvaluatorGuard.withLock {
             action()
             val editorInfo = editorInstance.activeInfo
@@ -217,6 +229,17 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             for (key in computedKeyboard.keys()) {
                 key.compute(computingEvaluator)
                 key.computeLabelsAndDrawables(computingEvaluator)
+            }
+            // Pysanka: a letters keyboard without a single key means its layout was not found yet. It is
+            // not kept, and is tried again a little later, so the keys never stay missing
+            if (mode == KeyboardMode.CHARACTERS && !computedKeyboard.keys().hasNext()) {
+                keyboardCache.clear(mode)
+                if (emptyRetries < 20) {
+                    emptyRetries++
+                    scope.launch { delay(250L * emptyRetries); updateActiveEvaluators() }
+                }
+            } else if (mode == KeyboardMode.CHARACTERS) {
+                emptyRetries = 0
             }
             activeEvaluator.value = computingEvaluator
             activeSmartbarEvaluator.value = computingEvaluator.asSmartbarQuickActionsEvaluator()
