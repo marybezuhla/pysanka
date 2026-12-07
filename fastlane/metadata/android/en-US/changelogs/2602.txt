@@ -1,1 +1,0 @@
-Pysanka 0.26.2. Keys no longer disappear after restarting a phone with a screen lock. The clipboard history, learned words and text replacements also work on a phone without a screen lock. Requires Android 8.0 or newer.

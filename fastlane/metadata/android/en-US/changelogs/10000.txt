@@ -1,0 +1,1 @@
+Pysanka 1.0.0. First release. Requires Android 8.0 or newer.
