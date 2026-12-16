@@ -1,0 +1,6 @@
+Pysanka 1.0.0.
+• First stable version.
+• Keys no longer disappear after restarting a phone with a screen lock.
+• The clipboard history, learned words and text replacements also work on a phone without a screen lock.
+• Tetiana's voice now comes from Pysanka's own release.
+Requires Android 8.0 or newer.
